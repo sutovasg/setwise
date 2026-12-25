@@ -1,0 +1,71 @@
+.gymBanner,.manageGym,.stackPhotos,.gymToggle,.stationLine,.stationThumb,.machineLink,.machineStill{display:flex;align-items:center}
+.gymBanner{padding:6px 12px;gap:8px;background:linear-gradient(105deg,#202225,#181a1d);border:1px solid #33363a;border-radius:16px;margin:4px 0 20px}
+.usingGym{background:linear-gradient(105deg,#20261e,#161b17);border-color:#475b36}
+.manageGym{flex:1;justify-content:start;gap:14px;min-height:53px;text-align:left;font-size:1.035rem}
+.manageGym small,.stationChoice small,.machineLink small,.machineStill small{display:block;margin-top:2px;color:#babfc4;font-size:.88rem;font-weight:400;line-height:1.35}
+.stackPhotos{padding-left:1px}
+.stackPhotos img{width:39px;height:39px;object-fit:cover;border-radius:10px;outline:2px solid #1b1d20;transform:rotate(-6deg)}
+.stackPhotos img+img{margin-left:-11px;transform:rotate(0)}
+.stackPhotos img:last-child{transform:rotate(6deg)}
+.gymToggle{gap:9px;min-width:76px;justify-content:end;min-height:46px;font-size:.925rem;color:#bfc5cb}
+.switchTrack{width:45px;height:26px;border-radius:16px;background:#43474d;display:block;padding:3px}
+.switchTrack i{width:20px;height:20px;border-radius:50%;background:white;display:block;box-shadow:0 1px 3px #0004}
+.gymToggle[aria-checked=true],.yourMachine{color:var(--tint)}
+.gymToggle[aria-checked=true] .switchTrack{background:var(--tint)}
+.gymToggle[aria-checked=true] i{transform:translateX(19px);background:#161a12}
+.stationGroup{font-size:1.02rem;font-weight:700;color:var(--fg);margin:23px 0 10px;letter-spacing:-.015em}
+.stationLine{gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.stationChoice{flex:1;text-align:left;align-self:stretch;gap:11px;justify-content:flex-start;min-height:55px;line-height:1.3;font-size:1rem}
+.stationChoice[aria-checked=false]{color:#b2b5b8}
+.stationZoom{position:relative;overflow:hidden;border-radius:10px}
+.stationThumb{justify-content:center;overflow:hidden;border-radius:10px;flex:none;width:81px;height:60px;background:#101216}
+.stationThumb img{width:100%;height:100%;object-fit:cover}
+.stationZoom svg{position:absolute;right:3px;bottom:3px;box-sizing:content-box;background:#101215bd;padding:4px;border-radius:7px}
+#inventory .pickerfoot{padding-top:4px;z-index:1}
+#inventory .pickerfoot .between{margin:1px 0 6px;font-size:.9rem;color:#c7cbd1}
+#inventory .quiet{font-size:.9rem;min-height:40px}
+#inventory .extras,.stationTabs{gap:8px;flex-wrap:wrap}
+#inventory .chip2,.stationTabs .chip2{padding:8px 11px;font-size:.9rem;min-height:42px;white-space:normal}
+#inventory{padding-bottom:0}
+#sheet:has(#inventory){width:min(100vw,525px)}
+#sheet:has(#inventory) .sheetBody{padding-bottom:0}
+.stationView{background:#101115;padding:8px 0}
+.stationView img{display:block;margin:auto;width:auto;max-width:100%;height:auto;max-height:46dvh;object-fit:contain}
+.stationTabs{margin:16px 0 8px}
+.machineLink,.machineStill{width:100%;text-align:left;justify-content:flex-start;gap:12px;background:#1e2124;border:1px solid #ffffff1a;border-radius:13px;margin:10px 0;overflow:hidden}
+.machineLink{padding:7px 12px 7px 7px;font-size:.95rem}
+.machineLink>svg{margin-left:auto;color:var(--tint);flex-shrink:0}
+.machineLink .stationThumb{width:55px;height:43px;border-radius:8px}
+.machineLink small,.machineStill small{color:var(--tint);margin:0 0 2px}
+.machineStill{height:165px;padding:8px;gap:16px}
+.machineStill img{width:43%;height:100%;object-fit:contain;border-radius:8px;background:#101114}
+.machineStill b{display:block;font-size:1.04rem;line-height:1.22}
+.machineStill span span{display:flex;align-items:center;gap:7px;margin-top:16px;color:#cbd0d6;font-size:.91rem}
+#lightbox .machineLink{margin-top:14px}
+.option>.thumb{flex:none}
+@media(min-width:900px){
+ .gymBanner{width:385px;max-width:100%;margin:0 0 18px}
+ .machineStill{height:215px}
+}
+@media(max-width:580px){
+ .gymBanner{padding:4px 11px;margin:6px 0 12px}
+ .stackPhotos img{width:32px;height:34px;border-radius:8px}
+ .manageGym{font-size:.99rem;gap:11px}
+ .manageGym small{font-size:.85rem}
+ .stationChoice{font-size:.96rem}
+ .stationThumb{width:70px;height:56px}
+ .stationTabs.variants .chip2{flex:auto}
+ .yourMachine{display:inline}
+}
+@media(max-width:370px){
+ .stackPhotos img:not(:last-child){display:none}
+ .stackPhotos img:last-child{margin-left:0;transform:none}
+ .manageGym{gap:8px}
+ .gymBanner{padding:4px 9px}
+ .gymToggle{gap:5px;min-width:64px}
+ .manageGym small{font-size:.8rem}
+ .stationThumb{width:62px;height:52px}
+ .stationChoice{gap:8px}
+ #inventory .chip2{padding:8px;font-size:.85rem}
+}
+@media(prefers-reduced-motion:no-preference){.switchTrack i{transition:transform .15s ease}}

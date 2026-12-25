@@ -1,0 +1,112 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {allMoves,defaults,exercises,dose,plan,est,stationIds}=require('./dist/training');
+const {cycle,bounds,liftKey,unitsFor,trialKg,recommendation}=require('./dist/progress');
+const cfg={...defaults(),focus:[0]};
+const day=i=>new Date(2026,1,1+i,12,0).getTime();
+const set=(kg,count=12,effort='easy')=>({kg:String(kg),count:String(count),effort});
+function entry(d,kg=20,count=12,effort='easy',x=exercises.press,c=cfg){
+ const t={...dose(x,c),sets:2,liftKey:liftKey(x,c),log:[set(kg,count,effort),set(kg,count,effort)]};
+ return {items:[t],date:day(d),c,program:{mode:'Build'}};
+}
+function rec(records,n=14,settings={},prefs={},x=exercises.press,c=cfg){
+ const t={...dose(x,c),sets:2};
+ return recommendation(t,x,c,records,cycle(records,c.level,prefs,day(n)),settings,day(n));
+}
+const entries=[entry(7),entry(0)];
+assert.equal(cycle([],2,{},day(0)).week,1);
+assert.equal(cycle([entry(0)],2,{},day(6)).week,1);
+assert.equal(cycle(entries,2,{},day(8)).mode,'Ease in');
+assert.equal(cycle(entries,2,{},day(14)).mode,'Build');
+assert.equal(cycle([entry(0)],2,{},day(17)).week,2);
+assert.equal(cycle([entry(0)],2,{},day(21)).week,1);
+assert.equal(cycle(entries,2,{from:day(11)},day(12)).week,1);
+assert.equal(cycle(entries,2,{maintain:true},day(12)).mode,'Maintain');
+assert.equal(rec(entries,8).kg,20);
+assert.equal(rec(entries).kg,21);
+assert.equal(rec(entries).target,8);
+assert.equal(rec(entries,14,{step:1.25}).kg,21.25);
+assert.equal(rec(entries,14,{step:2.5}).kg,20);
+assert.equal(rec([entry(7,20,9),entry(0)]).target,10);
+assert.equal(rec([entry(7,20,9),entry(0)]).kg,20);
+assert.equal(rec([entry(7,20,9,'close'),entry(0)]).target,9);
+assert.equal(rec([entry(7,20,12,'hard'),entry(0)]).kg,18);
+assert.equal(rec([entry(7,20,6),entry(0)]).kg,18);
+assert.equal(rec([entry(7,20,12,''),entry(0)]).kg,20);
+assert.equal(rec([entry(7,20,''),entry(0)]).kg,20);
+assert.equal(rec([entry(7),entry(7),entry(0)]).kg,20);
+assert.equal(rec([entry(7),entry(0,17)]).kg,20);
+assert.equal(rec([{...entry(7),caution:true},entry(0)]).kg,null);
+assert.equal(rec(entries,14,{},{from:day(13)}).kg,5);
+const red=entry(7);
+red.items[0].log.pop();
+assert.equal(rec([red,entry(0)]).kg,20);
+assert.equal(rec(entries,28).kg,5);
+const many=[35,28,21,14,7,0].map(n=>entry(n));
+assert.equal(rec(many,42).kg,20);
+assert.equal(rec(many,42).tag,'Maintain');
+assert.equal(rec(many,42,{}, {length:8}).kg,21);
+assert.equal(rec(many,42,{}, {length:8,maintain:true}).kg,20);
+const gym={...cfg,gym:true,stations:stationIds,extras:[2,3]};
+assert.equal(rec(entries,14,{},{},exercises.press,gym).kg,5);
+assert.equal(unitsFor(exercises.preacher,gym),'kg added');
+assert.equal(unitsFor(exercises.preacher,cfg),'kg');
+assert.equal(trialKg(exercises.p426,gym),0);
+const plates=[7,0].map(n=>entry(n,0,12,'easy',exercises.p426,gym));
+assert.equal(rec(plates,14,{},{},exercises.p426,gym).kg,0);
+assert.equal(rec(plates,14,{base:25,step:2.5},{},exercises.p426,gym).kg,2.5);
+assert.equal(unitsFor(exercises.curl,cfg),'kg each');
+assert.equal(unitsFor(exercises.goblet,cfg),'kg');
+assert.equal(unitsFor(exercises.p113,cfg),'kg / stack');
+assert.equal(unitsFor(exercises.p402,cfg),'Bodyweight');
+const hard={...dose(exercises.press,cfg),log:[set(10,8,'hard')]};
+assert(recommendation(hard,exercises.press,cfg,[],cycle([],2)).kg<10);
+let checked=0;
+for(let level=0;level<5;level++)for(let goal=0;goal<6;goal++)for(const x of allMoves){
+ const c={...cfg,level,goal,gym:!!x.station};
+ const t=dose(x,c),range=bounds(t);
+ const r=recommendation(t,x,c,[],cycle([],level));
+ assert(r.target>=range.low&&r.target<=range.high&&r.units);
+ if(x.gear==='B'||t.hold||x.id==='p402')assert.equal(r.kg,null);
+ else assert(Number.isFinite(r.kg)&&r.kg>=0&&r.kg<=20);
+ if(r.units==='kg added')assert.equal(r.kg,0);
+ assert.equal(r.kg,trialKg(x,{...c,age:77,target:110}));
+ checked++;
+}
+console.log('Trial load and rep combinations',checked);
+for(const mode of [cfg,gym])assert.equal(est(plan(mode)),45);
+console.log('Returning, skips, missing data, technique, load limits, inactivity, maintenance and equipment tests passed.');
+const mixed=entry(7);
+mixed.items[0].log[0].effort='hard';
+assert.equal(rec([mixed,entry(0)]).kg,18);
+mixed.items[0].log[1].kg='18';
+assert.equal(rec([mixed,entry(0)]).kg,18);
+assert.equal(rec([mixed,entry(0)]).tag,'Repeat');
+assert.equal(rec([entry(7,20,10),entry(0)],14,{},{maintain:true}).target,10);
+for(const length of [4,6,8]){
+ const log=Array.from({length},(_,i)=>entry(7*(length-i-1)));
+ assert.equal(cycle(log,2,{length},day(7*length)).mode,'Maintain');
+ assert.equal(cycle(log,2,{length},day(7*length-1)).mode,'Build');
+ assert.equal(cycle(log,2,{length},day(7*length+14)).mode,'Ease in');
+}
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const ui=vm.createContext({...require('./dist/training'),total:p=>p.items.reduce((n,i)=>n+i.sets,0)});
+const source=file=>fs.readFileSync(path.join(__dirname,'dist',file),'utf8');
+const app=source('app.js');
+vm.runInContext(source('planner.js')+'\n'+app.slice(app.indexOf('function repeatPlan('),app.indexOf('function recordPage(')),ui);
+for(const conf of [cfg,gym])for(let focus=0;focus<10;focus++){
+ const settings={...conf,focus:[focus]};
+ const p=plan(settings);
+ if(!p.items.length)continue;
+ const h={...p,program:{},walkPlan:p.cardio};
+ h.items.forEach(t=>{t.customKg=77;t.log.push(set(20))});
+ const repeat=ui.repeatPlan(h,settings);
+ assert(repeat&&est(repeat)===est(p));
+ assert.equal(repeat.items.map(t=>t.id).join(','),p.items.map(t=>t.id).join(','));
+ assert(repeat.items.every(t=>!t.log.length&&t.customKg===undefined));
+ assert.equal(ui.repeatPlan({...h,caution:true},settings),null);
+ assert.equal(ui.repeatPlan(h,{...settings,gear:[],stations:[],extras:[]}),null);
+ assert.equal(ui.repeatPlan(h,{...settings,time:15}),null);
+ assert.equal(ui.repeatPlan(h,{...settings,level:0}),null);
+}
+console.log('Repeat workouts respect the current level, equipment, duration and safety limits.');

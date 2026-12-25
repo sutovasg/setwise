@@ -1,0 +1,15 @@
+{
+  "name": "setwise",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A phone-friendly gym planner with on-device workout tracking.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "node build.cjs && node serve.cjs",
+    "test": "node build.cjs && node offline-build.cjs --check && node squeeze-test.cjs && node offline-test.cjs && node progress-test.cjs && node test.cjs",
+    "portable": "node build.cjs && node portable.cjs Setwise.html"
+  }
+}
